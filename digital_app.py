@@ -72,7 +72,9 @@ if show_revenue and amount_col and 'date' in df.columns:
     st.subheader("Динамика выручки по месяцам")
     df['date'] = pd.to_datetime(df['date'], errors='coerce')
     df_rev = df.dropna(subset=['date'])
-    rev = df_rev.set_index('date').resample('M')[amount_col].sum()
+    # 'MS' (начало месяца) работает и в старых, и в новых версиях pandas;
+    # 'M' в pandas 3 удалён и вызывает ошибку
+    rev = df_rev.set_index('date').resample('MS')[amount_col].sum()
     fig, ax = plt.subplots(figsize=(10,3))
     ax.plot(rev.index, rev.values)
     ax.set_title("Выручка по месяцам")
@@ -185,7 +187,7 @@ if run_anomaly_btn:
 # --- Сохранение отчёта ---
 if export_report_btn:
     st.info("Генерация отчёта")
-    now = datetime.datetime.utcnow().isoformat()
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
     report_md = f"""# Отчёт: AI-система для финансовой аналитики — Prototype\n
 **Дата сборки:** {now} UTC\n
 ## Архитектура

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+ai_digital_economy_outputs/
